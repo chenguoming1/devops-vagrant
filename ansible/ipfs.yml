@@ -1,0 +1,12 @@
+---
+- name: My task
+  hosts: all
+  tasks:
+    - name: Unarchive a file that needs to be downloaded (added in 2.0)
+    ansible.builtin.unarchive:
+      src: https://dist.ipfs.io/go-ipfs/v0.8.0/go-ipfs_v0.8.0_linux-amd64.tar.gz
+      dest: /home/vagrant/ipfs
+      remote_src: yes
+    - name: Run a script with arguments (free form)
+      command: /home/vagrant/ipfs/go-ipfs/install.sh
+      become: yes
