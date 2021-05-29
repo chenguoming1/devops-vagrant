@@ -1,0 +1,1 @@
+{"virtualbox":{"/home/vagrant/develop":{"guestpath":"/home/vagrant/develop","hostpath":"/Users/aungbonaing/develop","disabled":false,"__vagrantfile":true},"/vagrant":{"guestpath":"/vagrant","hostpath":"/Users/aungbonaing/develop/devops","disabled":false,"__vagrantfile":true}}}
