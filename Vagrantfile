@@ -13,6 +13,8 @@ $install_tfswitch = <<-'SCRIPT'
 curl -L https://raw.githubusercontent.com/warrensbox/terraform-switcher/release/install.sh | bash
 SCRIPT
 
+
+
 Vagrant.configure("2") do |config|
   config.vm.network :private_network, type: "dhcp"
   config.vm.box = "bento/ubuntu-20.04"
@@ -25,10 +27,12 @@ Vagrant.configure("2") do |config|
   end
 
   config.vm.define "master", primary: true do |master|
-	master.vm.network "private_network", ip: "10.0.0.6"
-	master.vm.provision "install_aws_cli", type: "shell", inline: $install_aws_cli
-	master.vm.provision "install_ansible", type: "shell", inline: $install_ansible
-	master.vm.provision "install_tfswitch", type: "shell", inline: $install_tfswitch
+    master.vm.network "private_network", ip: "10.0.0.6"
+    master.vm.provision "install_aws_cli", type: "shell", inline: $install_aws_cli
+    master.vm.provision "install_ansible", type: "shell", inline: $install_ansible
+    master.vm.provision "install_tfswitch", type: "shell", inline: $install_tfswitch
+    master.vm.provision "install_ror_dependencies", type: "shell", path: "install_ror_dependencies.sh"
+    master.vm.provision "install_ror_rbenv", type: "shell", path: "install_ror_rbenv.sh", privileged: false
   end 
 end
 
