@@ -28,11 +28,14 @@ Vagrant.configure("2") do |config|
 
   config.vm.define "master", primary: true do |master|
     master.vm.network "private_network", ip: "10.0.0.6"
+
+    master.vm.provision "shell", inline: "apt-get update -y"
     master.vm.provision "install_aws_cli", type: "shell", inline: $install_aws_cli
     master.vm.provision "install_ansible", type: "shell", inline: $install_ansible
     master.vm.provision "install_tfswitch", type: "shell", inline: $install_tfswitch
     master.vm.provision "install_ror_dependencies", type: "shell", path: "install_ror_dependencies.sh"
     master.vm.provision "install_ror_rbenv", type: "shell", path: "install_ror_rbenv.sh", privileged: false
+    master.vm.provision "install_ror", type: "shell", path: "install_ror.sh", privileged: false
   end 
 end
 
