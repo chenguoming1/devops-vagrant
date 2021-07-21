@@ -1,16 +1,45 @@
 $install_aws_cli = <<-'SCRIPT'
-apt-get install unzip
-curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-unzip awscliv2.zip
-./aws/install 
+  apt-get install unzip
+  curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+  unzip awscliv2.zip
+  ./aws/install 
 SCRIPT
 
 $install_ansible = <<-'SCRIPT'
-apt-get install -y ansible
+  apt-get install -y ansible
 SCRIPT
 
 $install_tfswitch = <<-'SCRIPT'
-curl -L https://raw.githubusercontent.com/warrensbox/terraform-switcher/release/install.sh | bash
+  curl -L https://raw.githubusercontent.com/warrensbox/terraform-switcher/release/install.sh | bash
+SCRIPT
+
+$install_mysqlserver = <<-'SCRIPT'
+  apt-get update -y
+  apt-get install mysql-server -y
+SCRIPT
+
+$install_vuejs = <<-'SCRIPT'
+  apt update -y
+  apt install nodejs npm -y
+  npm install vue@next
+SCRIPT
+
+$install_ntp = <<-'SCRIPT'
+  apt-get update -y
+  apt-get install ntp -y
+  apt-get install chrony -y
+SCRIPT
+
+$install_pip = <<-'SCRIPT'
+  apt-get install python3-pip -y
+SCRIPT
+
+$install_pipenv = <<-'SCRIPT'
+  python3 -m pip install --user pipenv
+SCRIPT
+
+$install_zip = <<-'SCRIPT'
+  apt-get install zip -y
 SCRIPT
 
 
@@ -36,6 +65,20 @@ Vagrant.configure("2") do |config|
     master.vm.provision "install_ror_dependencies", type: "shell", path: "install_ror_dependencies.sh"
     master.vm.provision "install_ror_rbenv", type: "shell", path: "install_ror_rbenv.sh", privileged: false
     master.vm.provision "install_ror", type: "shell", path: "install_ror.sh", privileged: false
+
+    master.vm.provision "install_mysqlserver", type: "shell", inline: $install_mysqlserver
+
+    master.vm.provision "install_golang", type: "shell", path: "install_golang.sh"
+
+    master.vm.provision "install_ntp", type: "shell", inline: $install_ntp
+
+    master.vm.provision "install_pip", type: "shell", inline: $install_pip
+
+    master.vm.provision "install_pipenv", type: "shell", inline: $install_pipenv, privileged: false
+
+    master.vm.provision "install_zip", type: "shell", inline: $install_zip
+
+    config.vm.network "forwarded_port", guest: 1313, host: 1313
   end 
 end
 
