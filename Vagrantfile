@@ -42,7 +42,22 @@ $install_zip = <<-'SCRIPT'
   apt-get install zip -y
 SCRIPT
 
+$install_php8 = <<-'SCRIPT'
+  apt-get install software-properties-common -y
+  add-apt-repository ppa:ondrej/php -y
+  apt-get update -y
+  apt-get install php8.0 php8.0-fpm -y
+SCRIPT
 
+$install_composer = <<-'SCRIPT'
+  apt-get update -y
+  apt-get install php-cli unzip -y
+  curl -sS https://getcomposer.org/installer -o composer-setup.php
+  HASH=`curl -sS https://composer.github.io/installer.sig`
+  echo $HASH
+  php -r "if (hash_file('SHA384', 'composer-setup.php') === '$HASH') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); } echo PHP_EOL;"
+  php composer-setup.php --install-dir=/usr/local/bin --filename=composer
+SCRIPT
 
 Vagrant.configure("2") do |config|
   config.vm.network :private_network, type: "dhcp"
@@ -77,6 +92,10 @@ Vagrant.configure("2") do |config|
     master.vm.provision "install_pipenv", type: "shell", inline: $install_pipenv, privileged: false
 
     master.vm.provision "install_zip", type: "shell", inline: $install_zip
+
+    master.vm.provision "install_php8", type: "shell", inline: $install_php8
+  
+    master.vm.provision "install_composer", type: "shell", inline: $install_composer
 
     config.vm.network "forwarded_port", guest: 1313, host: 1313
   end 
