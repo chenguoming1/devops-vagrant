@@ -46,7 +46,17 @@ $install_php8 = <<-'SCRIPT'
   apt-get install software-properties-common -y
   add-apt-repository ppa:ondrej/php -y
   apt-get update -y
-  apt-get install php8.0 php8.0-fpm -y
+  apt-get install php8.0 php8.0-gd php8.0-mbstring php8.0-xml php-zip php8.0-fpm -y
+SCRIPT
+
+$install_php7 = <<-'SCRIPT'
+  apt-get install zip unzip software-properties-common
+  add-apt-repository ppa:ondrej/php -y
+  apt-get install -y php7.2 php7.2-gd php7.2-mbstring php7.2-xml php7.2-mysql php7.2-curl php-zip -y
+SCRIPT
+
+$install_redis = <<-'SCRIPT'
+  apt-get install redis-server -y
 SCRIPT
 
 $install_composer = <<-'SCRIPT'
@@ -94,10 +104,12 @@ Vagrant.configure("2") do |config|
     master.vm.provision "install_zip", type: "shell", inline: $install_zip
 
     master.vm.provision "install_php8", type: "shell", inline: $install_php8
-  
+    master.vm.provision "install_php7", type: "shell", inline: $install_php7
     master.vm.provision "install_composer", type: "shell", inline: $install_composer
+    master.vm.provision "install_redis", type: "shell", inline: $install_redis
 
-    config.vm.network "forwarded_port", guest: 1313, host: 1313
+    # config.vm.network "forwarded_port", guest: 1313, host: 1313
+    config.vm.network "forwarded_port", guest: 8000, host: 8000
   end 
 end
 
