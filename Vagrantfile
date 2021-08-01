@@ -69,11 +69,19 @@ $install_composer = <<-'SCRIPT'
   php composer-setup.php --install-dir=/usr/local/bin --filename=composer
 SCRIPT
 
+$install_nvm = <<-'SCRIPT'
+  curl https://raw.githubusercontent.com/creationix/nvm/master/install.sh | bash 
+  nvm install 14.17.3
+SCRIPT
+
 Vagrant.configure("2") do |config|
   config.vm.network :private_network, type: "dhcp"
   config.vm.box = "bento/ubuntu-20.04"
   config.vm.synced_folder "/Users/aungbonaing/develop", "/home/vagrant/develop"
-
+  config.vm.provider "virtualbox" do |v|
+    v.memory = 4096
+    # v.cpus = 2
+  end
   
   config.vm.define "ipfs" do |ipfs|
 	ipfs.vm.network "private_network", ip: "10.0.0.5" 
@@ -107,6 +115,7 @@ Vagrant.configure("2") do |config|
     master.vm.provision "install_php7", type: "shell", inline: $install_php7
     master.vm.provision "install_composer", type: "shell", inline: $install_composer
     master.vm.provision "install_redis", type: "shell", inline: $install_redis
+    master.vm.provision "install_nvm", type: "shell", inline: $install_nvm, privileged: false
 
     # config.vm.network "forwarded_port", guest: 1313, host: 1313
     config.vm.network "forwarded_port", guest: 8000, host: 8000
