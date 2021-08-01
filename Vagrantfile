@@ -46,13 +46,13 @@ $install_php8 = <<-'SCRIPT'
   apt-get install software-properties-common -y
   add-apt-repository ppa:ondrej/php -y
   apt-get update -y
-  apt-get install php8.0 php8.0-gd php8.0-mbstring php8.0-xml php-zip php8.0-fpm -y
+  apt-get install php8.0 php8.0-gd php8.0-mbstring php8.0-xml php8.0-mysql php8.0-curl php-zip php8.0-fpm -y
 SCRIPT
 
 $install_php7 = <<-'SCRIPT'
   apt-get install zip unzip software-properties-common
   add-apt-repository ppa:ondrej/php -y
-  apt-get install -y php7.2 php7.2-gd php7.2-mbstring php7.2-xml php7.2-mysql php7.2-curl php-zip -y
+  apt-get install -y php7.2 php7.2-gd php7.2-mbstring php7.2-xml php7.2-mysql php-zip -y
 SCRIPT
 
 $install_redis = <<-'SCRIPT'
