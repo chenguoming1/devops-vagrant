@@ -101,7 +101,7 @@ $install_php8 = <<-'SCRIPT'
   apt-get install software-properties-common -y
   add-apt-repository ppa:ondrej/php -y
   apt-get update -y
-  apt-get install php8.0 php8.0-gd php8.0-mbstring php8.0-xml php8.0-mysql php8.0-curl php-zip php8.0-fpm -y
+  apt-get install php8.1 php8.1-gd php8.1-mbstring php8.1-xml php8.1-mysql php8.1-curl php8.1-fpm php8.1-gmp php8.1-zip  php8.1-pgsql php8.1-mongo -y
 SCRIPT
 
 $install_php7 = <<-'SCRIPT'
@@ -169,37 +169,110 @@ $install_kubectl = <<-'SCRIPT'
   /usr/local/bin/kubectl version --client --output=yaml
 SCRIPT
 
+$install_roadrunner = <<-'SCRIPT'
+
+  wget https://github.com/roadrunner-server/roadrunner/releases/download/v2023.X.X/roadrunner-2023.X.X-linux-amd64.deb
+  sudo dpkg -i roadrunner-2023.X.X-linux-amd64.deb
+
+SCRIPT
+
+$install_cmake = <<-'SCRIPT'
+#https://apt.kitware.com/
+sudo apt-get update
+sudo apt-get install ca-certificates gpg wget
+
+wget -O - https://apt.kitware.com/keys/kitware-archive-latest.asc 2>/dev/null | gpg --dearmor - | sudo tee /usr/share/keyrings/kitware-archive-keyring.gpg >/dev/null
+
+sudo rm /usr/share/keyrings/kitware-archive-keyring.gpg
+sudo apt-get install kitware-archive-keyring
+
+echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ focal main' | sudo tee /etc/apt/sources.list.d/kitware.list >/dev/null
+sudo apt-get update
+
+sudo apt-get --fix-broken install cmake
+SCRIPT
+
+$install_stlink_tool = <<-'SCRIPT'
+
+  wget https://github.com/stlink-org/stlink/releases/download/v1.7.0/stlink_1.7.0-1_amd64.deb
+  
+  sudo dpkg -i stlink_1.7.0-1_amd64.deb
+
+SCRIPT
+
+$install_stlink_tool_1_6_1 = <<-'SCRIPT'
+
+  wget https://github.com/stlink-org/stlink/releases/download/v1.6.1/stlink-1.6.1-1_amd64.deb
+  
+  sudo dpkg -i stlink-1.6.1-1_amd64.deb
+
+SCRIPT
+
+$install_php_grpc = <<-'SCRIPT'
+  sudo apt-get install autoconf zlib1g-dev php8.1-dev php8.1-pear -y
+SCRIPT
+
+$install_sops = <<-'SCRIPT'
+  # Download the binary
+  curl -LO https://github.com/getsops/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64
+
+  # Move the binary in to your PATH
+  mv sops-v3.8.1.linux.amd64 /usr/local/bin/sops
+
+  # Make the binary executable
+  chmod +x /usr/local/bin/sops
+SCRIPT
+
 Vagrant.configure("2") do |config|
-  config.vm.network :private_network, type: "dhcp"
+  # config.vm.network :private_network, type: "dhcp"#, virtualbox__intnet: true#, nic_type: "hostonly"
   config.vm.box = "bento/ubuntu-20.04"
   config.vm.synced_folder "~/develop", "/home/vagrant/develop"
   config.vm.provider "virtualbox" do |v|
+    # v.customize ["modifyvm", :id, "--nic1", "hostonlynet", "--host-only-net2=HostOnly"]
     #v.gui = true
-    v.memory = 6144
-    # v.cpus = 2
-  end
-
-  config.vm.define "slave0" do |slave|
-    slave.vm.network "private_network", ip: "10.0.0.4"
-   # slave.vm.provision "install_php7", type: "shell", inline: $install_php7
-   # slave.vm.provision "install_composer", type: "shell", inline: $install_composer
-
-   # slave.vm.provision "install_mysqlserver_master_slave", type: "shell", inline: $install_mysqlserver_master_slave
-   # slave.vm.provision "install_mysqlserver_slave", type: "shell", inline: $install_mysqlserver_slave
-  end
-  
-  config.vm.define "slave1" do |slave|
-    slave.vm.network "private_network", ip: "10.0.0.5" 
-  #  slave.vm.provision "install_php7", type: "shell", inline: $install_php7
-  #  slave.vm.provision "install_composer", type: "shell", inline: $install_composer
+    v.memory = 5120
+    # v.cpus = 4
+    # v.customize ["modifyvm", :id, "--usb", "on"]
+    # v.customize ["modifyvm", :id, "--usbehci", "on"]
+    # v.customize ["modifyvm", :id, "--usbxhci", "on"]
+    # UUID:               e833bdb7-6751-4f54-af20-207a787e5779
+    # VendorId:           0x0483 (0483)
+    # ProductId:          0x3744 (3744)
+    # Revision:           1.0 (0100)
+    # Port:               1
+    # USB version/speed:  0/Full
+    # Manufacturer:       STMicroelectronics
+    # Product:            STM32 STLink
+    # SerialNumber:       0ÿn4F91 "W
+    # Address:            p=0x3744;v=0x0483;s=0x0000ba068e4b3a2a;l=0x14410000
+    # Current State:      Busy
     
-   # slave.vm.provision "install_mysqlserver_master_slave", type: "shell", inline: $install_mysqlserver_master_slave
-   # slave.vm.provision "install_mysqlserver_slave", type: "shell", inline: $install_mysqlserver_slave
+    # v.customize ['usbfilter', 'add', '0', '--target', :id, '--name', 'STMicroelectronics STM32 STLink [0100]', '--action', 'hold', '--active', 'yes', '--vendorid', '0483', '--productid', '3744']
   end
+
+  # config.vm.define "slave0" do |slave|
+  #   slave.vm.network "private_network", ip: "10.0.0.4"
+  #  # slave.vm.provision "install_php7", type: "shell", inline: $install_php7
+  #  # slave.vm.provision "install_composer", type: "shell", inline: $install_composer
+
+  #  # slave.vm.provision "install_mysqlserver_master_slave", type: "shell", inline: $install_mysqlserver_master_slave
+  #  # slave.vm.provision "install_mysqlserver_slave", type: "shell", inline: $install_mysqlserver_slave
+  # end
+  
+  # config.vm.define "slave1" do |slave|
+  #   slave.vm.network "private_network", ip: "10.0.0.5" 
+  # #  slave.vm.provision "install_php7", type: "shell", inline: $install_php7
+  # #  slave.vm.provision "install_composer", type: "shell", inline: $install_composer
+    
+  #  # slave.vm.provision "install_mysqlserver_master_slave", type: "shell", inline: $install_mysqlserver_master_slave
+  #  # slave.vm.provision "install_mysqlserver_slave", type: "shell", inline: $install_mysqlserver_slave
+  # end
+
+
 
   config.vm.define "master", primary: true do |master|
     
-    master.vm.network "private_network", ip: "10.0.0.6"
+    # master.vm.network "private_network", ip: "10.0.0.6"
 
     master.vm.provision "shell", inline: "apt-get update -y"
 
@@ -211,8 +284,8 @@ Vagrant.configure("2") do |config|
     master.vm.provision "install_aws_cli", type: "shell", inline: $install_aws_cli
     master.vm.provision "install_tfswitch", type: "shell", inline: $install_tfswitch
 
-#    master.vm.provision "install_ror_dependencies", type: "shell", path: "install_ror_dependencies.sh"
-#    master.vm.provision "install_ror_rbenv", type: "shell", path: "install_ror_rbenv.sh", privileged: false
+    master.vm.provision "install_ror_dependencies", type: "shell", path: "install_ror_dependencies.sh"
+   master.vm.provision "install_ror_rbenv", type: "shell", path: "install_ror_rbenv.sh", privileged: false
 #    master.vm.provision "install_ror", type: "shell", path: "install_ror.sh", privileged: false
 
     master.vm.provision "install_mysqlserver", type: "shell", inline: $install_mysqlserver
@@ -222,14 +295,19 @@ Vagrant.configure("2") do |config|
     # master.vm.provision "install_pip", type: "shell", inline: $install_pip
     # master.vm.provision "install_pipenv", type: "shell", inline: $install_pipenv, privileged: false
 
-    # master.vm.provision "install_php8", type: "shell", inline: $install_php8
+    master.vm.provision "install_php8", type: "shell", inline: $install_php8
    master.vm.provision "install_php7", type: "shell", inline: $install_php7
    master.vm.provision "install_composer", type: "shell", inline: $install_composer
    master.vm.provision "install_redis", type: "shell", inline: $install_redis
    master.vm.provision "install_nvm", type: "shell", inline: $install_nvm, privileged: false
 
     # config.vm.network "forwarded_port", guest: 1313, host: 1313
-#    master.vm.network "forwarded_port", guest: 8000, host: 8000
+   master.vm.network "forwarded_port", guest: 8000, host: 8000
+   master.vm.network "forwarded_port", guest: 8080, host: 8080
+   master.vm.network "forwarded_port", guest: 7233, host: 7233
+   master.vm.network "forwarded_port", guest: 8233, host: 8233
+   master.vm.network "forwarded_port", guest: 6001, host: 6001
+   master.vm.network "forwarded_port", guest: 3306, host: 3306    
     # master.vm.network "forwarded_port", guest: 3307, host: 3307    
 
  #   master.vm.provision "install_mysqlserver_master_slave", type: "shell", inline: $install_mysqlserver_master_slave
@@ -242,5 +320,20 @@ Vagrant.configure("2") do |config|
    
    master.vm.provision "install_kubectl", type: "shell", inline: $install_kubectl
    master.vm.provision "install_cfssl", type: "shell", inline: $install_cfssl
+   master.vm.provision "install_psql", type: "shell", inline: $install_psql
+
+   master.vm.provision "install_roadrunner", type: "shell", inline: $install_roadrunner
+   master.vm.provision "install_php_grpc", type: "shell", inline: $install_php_grpc
+
+   master.vm.provision "install_stlink_tool", type: "shell", inline: $install_stlink_tool
+
+   master.vm.provision "install_cmake", type: "shell", inline: $install_cmake
+
+    master.vm.provision "install_stlink_tool_1_6_1", type: "shell", inline: $install_stlink_tool_1_6_1
+
+    master.vm.provision "install_sops", type: "shell", inline: $install_sops
   end 
 end
+
+
+#https://aws.amazon.com/blogs/mt/get-notified-specific-lambda-function-error-patterns-using-cloudwatch/
