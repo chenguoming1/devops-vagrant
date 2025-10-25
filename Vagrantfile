@@ -101,7 +101,21 @@ $install_php8 = <<-'SCRIPT'
   apt-get install software-properties-common -y
   add-apt-repository ppa:ondrej/php -y
   apt-get update -y
-  apt-get install php8.1 php8.1-gd php8.1-mbstring php8.1-xml php8.1-mysql php8.1-curl php8.1-fpm php8.1-gmp php8.1-zip  php8.1-pgsql php8.1-mongo -y
+  apt-get install php8.1 php8.1-gd php8.1-mbstring php8.1-xml php8.1-mysql php8.1-curl php8.1-fpm php8.1-gmp php8.1-zip  php8.1-pgsql php8.1-mongo php8.1-imagick php8.1-bcmath  -y
+SCRIPT
+
+$install_php82 = <<-'SCRIPT'
+  apt-get install software-properties-common -y
+  add-apt-repository ppa:ondrej/php -y
+  apt-get update -y
+  apt-get install php8.2 php8.2-gd php8.2-mbstring php8.2-xml php8.2-mysql php8.2-curl php8.2-fpm php8.2-gmp php8.2-zip  php8.2-pgsql php8.2-mongo php8.2-imagick php8.2-bcmath -y
+SCRIPT
+
+$install_php84 = <<-'SCRIPT'
+  apt-get install software-properties-common -y
+  add-apt-repository ppa:ondrej/php -y
+  apt-get update -y
+  apt-get install php8.4 php8.4-gd php8.4-mbstring php8.4-xml php8.4-mysql php8.4-curl php8.4-fpm php8.4-gmp php8.4-zip  php8.4-pgsql php8.4-mongo php8.4-imagick php8.4-bcmath -y
 SCRIPT
 
 $install_php7 = <<-'SCRIPT'
@@ -227,7 +241,9 @@ Vagrant.configure("2") do |config|
   # config.vm.network :private_network, type: "dhcp"#, virtualbox__intnet: true#, nic_type: "hostonly"
   config.vm.box = "bento/ubuntu-20.04"
   config.vm.synced_folder "~/develop", "/home/vagrant/develop"
+
   config.vm.provider "virtualbox" do |v|
+
     # v.customize ["modifyvm", :id, "--nic1", "hostonlynet", "--host-only-net2=HostOnly"]
     #v.gui = true
     v.memory = 5120
@@ -296,19 +312,24 @@ Vagrant.configure("2") do |config|
     # master.vm.provision "install_pipenv", type: "shell", inline: $install_pipenv, privileged: false
 
     master.vm.provision "install_php8", type: "shell", inline: $install_php8
+    master.vm.provision "install_php82", type: "shell", inline: $install_php82
+    master.vm.provision "install_php84", type: "shell", inline: $install_php84
+    
    master.vm.provision "install_php7", type: "shell", inline: $install_php7
    master.vm.provision "install_composer", type: "shell", inline: $install_composer
    master.vm.provision "install_redis", type: "shell", inline: $install_redis
-   master.vm.provision "install_nvm", type: "shell", inline: $install_nvm, privileged: false
+  #  master.vm.provision "install_nvm", type: "shell", inline: $install_nvm, privileged: false
 
-    # config.vm.network "forwarded_port", guest: 1313, host: 1313
+    config.vm.network "forwarded_port", guest: 5432, host: 5432
    master.vm.network "forwarded_port", guest: 8000, host: 8000
    master.vm.network "forwarded_port", guest: 8080, host: 8080
    master.vm.network "forwarded_port", guest: 7233, host: 7233
    master.vm.network "forwarded_port", guest: 8233, host: 8233
    master.vm.network "forwarded_port", guest: 6001, host: 6001
-   master.vm.network "forwarded_port", guest: 3306, host: 3306    
-    # master.vm.network "forwarded_port", guest: 3307, host: 3307    
+  #  master.vm.network "forwarded_port", guest: 3306, host: 3306    
+   master.vm.network "forwarded_port", guest: 36931, host: 36931
+    master.vm.network "forwarded_port", guest: 3306, host: 3307  
+        master.vm.network "forwarded_port", guest: 5173, host: 5173    
 
  #   master.vm.provision "install_mysqlserver_master_slave", type: "shell", inline: $install_mysqlserver_master_slave
  #   master.vm.provision "install_mysqlserver_master", type: "shell", inline: $install_mysqlserver_master
